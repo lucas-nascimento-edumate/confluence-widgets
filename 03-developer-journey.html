@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #fff; padding: 16px; max-width: 700px; }
+  h2 { font-size: 14px; font-weight: 700; color: #1e293b; margin-bottom: 4px; }
+  .subtitle { font-size: 11px; color: #64748b; margin-bottom: 16px; }
+  .steps-rail { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; align-items: center; }
+  .step-dot { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; cursor: pointer; border: 2px solid transparent; transition: all 0.15s; flex-shrink: 0; }
+  .step-dot.done     { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+  .step-dot.active   { background: #7c3aed; border-color: #7c3aed; color: #fff; }
+  .step-dot.upcoming { background: #f1f5f9; border-color: #cbd5e1; color: #94a3b8; }
+  .step-dot.decision { background: #fef9c3; border-color: #ca8a04; color: #713f12; }
+  .step-connector { font-size: 14px; color: #cbd5e1; }
+  .card { border-radius: 10px; overflow: hidden; margin-bottom: 16px; }
+  .card-header { padding: 10px 14px; display: flex; align-items: center; gap: 10px; }
+  .card-icon { font-size: 20px; }
+  .card-title { font-size: 13px; font-weight: 700; }
+  .card-subtitle { font-size: 11px; opacity: 0.8; margin-top: 1px; }
+  .card-body { padding: 12px 14px; border-top: none; }
+  .card-purple .card-header { background: #7c3aed; color: #fff; }
+  .card-purple .card-body   { background: #faf5ff; border: 1.5px solid #7c3aed; border-top: none; border-radius: 0 0 10px 10px; }
+  .card-green  .card-header { background: #16a34a; color: #fff; }
+  .card-green  .card-body   { background: #f0fdf4; border: 1.5px solid #16a34a; border-top: none; border-radius: 0 0 10px 10px; }
+  .card-amber  .card-header { background: #ca8a04; color: #fff; }
+  .card-amber  .card-body   { background: #fffbeb; border: 1.5px solid #ca8a04; border-top: none; border-radius: 0 0 10px 10px; }
+  .card-teal   .card-header { background: #0d9488; color: #fff; }
+  .card-teal   .card-body   { background: #f0fdfa; border: 1.5px solid #0d9488; border-top: none; border-radius: 0 0 10px 10px; }
+  .card-red    .card-header { background: #dc2626; color: #fff; }
+  .card-red    .card-body   { background: #fff5f5; border: 1.5px solid #dc2626; border-top: none; border-radius: 0 0 10px 10px; }
+  .card-gray   .card-header { background: #64748b; color: #fff; }
+  .card-gray   .card-body   { background: #f8fafc; border: 1.5px solid #94a3b8; border-top: none; border-radius: 0 0 10px 10px; }
+  code { background: #e0e7ff; color: #3730a3; border-radius: 4px; padding: 1px 5px; font-size: 11px; font-family: 'SF Mono', 'Fira Code', monospace; }
+  .code-block { background: #1e293b; color: #e2e8f0; border-radius: 6px; padding: 10px 12px; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 11px; line-height: 1.6; margin-top: 8px; }
+  .nav { display: flex; gap: 8px; margin-top: 4px; }
+  .btn { flex: 1; padding: 9px; border-radius: 8px; border: 1.5px solid; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.15s; }
+  .btn-prev { background: #fff; border-color: #cbd5e1; color: #475569; }
+  .btn-prev:disabled { opacity: 0.4; cursor: default; }
+  .btn-next { background: #7c3aed; border-color: #7c3aed; color: #fff; }
+  .btn-next:disabled { opacity: 0.4; cursor: default; }
+  .warn-box { background: #fef9c3; border: 1px solid #ca8a04; border-radius: 6px; padding: 8px 10px; font-size: 11px; color: #713f12; margin-top: 8px; }
+  .good-box { background: #dcfce7; border: 1px solid #16a34a; border-radius: 6px; padding: 8px 10px; font-size: 11px; color: #14532d; margin-top: 8px; }
+  ul { padding-left: 18px; }
+  li { font-size: 11px; color: #334155; line-height: 1.7; }
+  p.desc { font-size: 12px; color: #334155; line-height: 1.6; }
+  .progress { font-size: 10px; color: #94a3b8; text-align: center; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+<h2>Developer ticket journey</h2>
+<p class="subtitle">Step through the full process from picking up a Jira ticket to it being cherry-pick ready for the RM</p>
+
+<div class="steps-rail" id="rail"></div>
+<div class="progress" id="progress"></div>
+<div id="card-container"></div>
+<div class="nav">
+  <button class="btn btn-prev" id="btn-prev" onclick="go(-1)">← Previous</button>
+  <button class="btn btn-next" id="btn-next" onclick="go(1)">Next →</button>
+</div>
+
+<script>
+const steps = [
+  {
+    color: "card-purple", icon: "🎫", title: "1. Pick up the Jira ticket",
+    subtitle: "Start here — not before",
+    body: `
+      <p class="desc">Assign the ticket to yourself in Jira and move it to <strong>In Progress</strong>.</p>
+      <div class="warn-box">⚠ Don't start coding before assigning. The RM uses ticket status to track what's in flight.</div>
+    `
+  },
+  {
+    color: "card-purple", icon: "⬇", title: "2. Pull the latest develop",
+    subtitle: "Always start fresh",
+    body: `
+      <p class="desc">Never work from a stale local copy. Pull develop before creating your branch.</p>
+      <div class="code-block">git checkout develop<br>git pull origin develop</div>
+      <div class="warn-box">⚠ If you skip this, your branch will be behind and you'll hit avoidable conflicts later.</div>
+    `
+  },
+  {
+    color: "card-purple", icon: "🌿", title: "3. Create your ticket branch",
+    subtitle: "Naming is enforced by CI",
+    body: `
+      <p class="desc">Branch name must follow the convention — CI will reject PRs with wrong names.</p>
+      <div class="code-block">git checkout -b feature/EDU-1234-short-description</div>
+      <ul style="margin-top:8px">
+        <li>Regular ticket → <code>feature/EDU-XXXX-desc</code></li>
+        <li>Hotfix → <code>hf/EDU-XXXX-desc</code> (from main)</li>
+        <li>Patch → <code>patch/EDU-XXXX-desc</code> (from release/play)</li>
+      </ul>
+      <div class="warn-box">⚠ Never branch from <code>main</code>, <code>release/*</code>, or another ticket branch for regular work.</div>
+    `
+  },
+  {
+    color: "card-purple", icon: "✍️", title: "4. Work and commit often",
+    subtitle: "EDU-XXXX in every message — non-negotiable",
+    body: `
+      <p class="desc">Commit as frequently as you like — all commits get squashed into one when the PR merges.</p>
+      <div class="code-block">git commit -m "EDU-1234 fix enrolment calculation for part-time students"</div>
+      <div class="warn-box">⚠ <strong>EDU-XXXX must be the first thing in the message.</strong> The cargo pipeline uses <code>git log --grep=EDU-XXXX</code> to find your commit. Without it, your work is invisible to the release manager.</div>
+      <div class="warn-box" style="margin-top:6px">⚠ If you push without the key, commit-lint will fail and block the push. Fix with: <code>git commit --amend -m "EDU-1234 your message"</code></div>
+    `
+  },
+  {
+    color: "card-teal", icon: "🔄", title: "5. Sync with develop before raising PR",
+    subtitle: "Resolve conflicts locally, not in the PR",
+    body: `
+      <p class="desc">Rebase your branch on the latest develop so the reviewer sees a clean diff.</p>
+      <div class="code-block">git fetch origin<br>git rebase origin/develop</div>
+      <p class="desc" style="margin-top:8px">If there are conflicts, resolve them, then:</p>
+      <div class="code-block">git add .<br>git rebase --continue<br>git push origin feature/EDU-1234-desc --force-with-lease</div>
+      <div class="good-box">✅ Use <code>--force-with-lease</code> not <code>--force</code> — it fails safely if someone else pushed to your branch.</div>
+    `
+  },
+  {
+    color: "card-teal", icon: "🔀", title: "6. Open a Pull Request targeting develop",
+    subtitle: "Title must start with EDU-XXXX",
+    body: `
+      <p class="desc">The PR title becomes the squash commit message on <code>develop</code>. The cargo pipeline greps on it.</p>
+      <ul style="margin-top:8px">
+        <li>Title: <code>EDU-1234 Fix enrolment calculation for part-time students</code></li>
+        <li>Target branch: <code>develop</code></li>
+        <li>Description: brief summary of what changed and why</li>
+        <li>GitHub auto-links the PR to the Jira ticket via the key</li>
+      </ul>
+      <div class="warn-box" style="margin-top:8px">⚠ CI checks run automatically. Fix any failures before requesting review — don't ask for review on a red build.</div>
+    `
+  },
+  {
+    color: "card-amber", icon: "👀", title: "7. Peer review",
+    subtitle: "1 approval required",
+    body: `
+      <p class="desc">At least one peer must approve before the PR can be merged.</p>
+      <ul style="margin-top:8px">
+        <li>If changes are requested, push fixes to the same branch — the PR updates automatically</li>
+        <li>Don't merge your own PR</li>
+        <li>Keep the diff small — one ticket, one PR makes review fast</li>
+      </ul>
+      <div class="good-box" style="margin-top:8px">✅ Small PRs (one ticket) get reviewed in minutes. Large PRs (multiple tickets) take hours and get lower-quality reviews.</div>
+    `
+  },
+  {
+    color: "card-green", icon: "⬇", title: "8. Squash merge → develop",
+    subtitle: "One clean commit per ticket",
+    body: `
+      <p class="desc">Select <strong>Squash and merge</strong>. All your commits collapse into one clean commit on <code>develop</code>:</p>
+      <div class="code-block">abc1234  EDU-1234 fix enrolment calculation for part-time students</div>
+      <p class="desc" style="margin-top:8px">The branch is automatically deleted after merge.</p>
+      <div class="good-box" style="margin-top:8px">✅ This is why one ticket = one PR matters. The cargo pipeline sees one clean commit per ticket — unambiguous, searchable, cherry-pickable.</div>
+    `
+  },
+  {
+    color: "card-green", icon: "✅", title: "9. Move ticket to Done",
+    subtitle: "Only after the PR merges — not before",
+    body: `
+      <p class="desc">Move the Jira ticket to <strong>Done</strong>. The commit is now visible on <code>develop</code>.</p>
+      <div class="good-box">✅ The RM uses the Done column in the Jira release list to decide what goes into the next cargo. If your ticket is Done, it's a candidate. If it's not Done, it won't be included — even if the code is merged.</div>
+      <div class="warn-box" style="margin-top:8px">⚠ Don't move to Done before the PR merges. Done = "code is on develop and cherry-pickable", not "I finished coding locally".</div>
+    `
+  },
+];
+
+let current = 0;
+
+function render() {
+  const s = steps[current];
+
+  // Rail
+  const rail = document.getElementById('rail');
+  rail.innerHTML = steps.map((st, i) => {
+    let cls = i < current ? 'done' : i === current ? 'active' : 'upcoming';
+    const connector = i < steps.length - 1 ? '<span class="step-connector">→</span>' : '';
+    return `<div class="step-dot ${cls}" onclick="jump(${i})">${i + 1}</div>${connector}`;
+  }).join('');
+
+  // Progress
+  document.getElementById('progress').textContent = `Step ${current + 1} of ${steps.length}`;
+
+  // Card
+  document.getElementById('card-container').innerHTML = `
+    <div class="card ${s.color}">
+      <div class="card-header">
+        <span class="card-icon">${s.icon}</span>
+        <div>
+          <div class="card-title">${s.title}</div>
+          <div class="card-subtitle">${s.subtitle}</div>
+        </div>
+      </div>
+      <div class="card-body">${s.body}</div>
+    </div>
+  `;
+
+  document.getElementById('btn-prev').disabled = current === 0;
+  document.getElementById('btn-next').disabled = current === steps.length - 1;
+  document.getElementById('btn-next').textContent = current === steps.length - 1 ? '✅ Complete' : 'Next →';
+}
+
+function go(dir) {
+  current = Math.max(0, Math.min(steps.length - 1, current + dir));
+  render();
+}
+
+function jump(i) {
+  current = i;
+  render();
+}
+
+render();
+</script>
+</body>
+</html>

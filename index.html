@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Edumate — Confluence Widgets</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f8fafc; padding: 32px 24px; max-width: 740px; margin: 0 auto; }
+  h1 { font-size: 20px; font-weight: 700; color: #1e293b; margin-bottom: 6px; }
+  .subtitle { font-size: 13px; color: #64748b; margin-bottom: 28px; line-height: 1.5; }
+  .card { background: #fff; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 16px 18px; margin-bottom: 12px; display: flex; align-items: flex-start; gap: 14px; }
+  .icon { font-size: 24px; flex-shrink: 0; margin-top: 2px; }
+  .info { flex: 1; }
+  .title { font-size: 13px; font-weight: 700; color: #1e293b; margin-bottom: 3px; }
+  .desc  { font-size: 11px; color: #64748b; line-height: 1.5; margin-bottom: 8px; }
+  .meta  { font-size: 10px; color: #94a3b8; margin-bottom: 10px; }
+  .meta strong { color: #475569; }
+  .links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { padding: 5px 12px; border-radius: 6px; font-size: 11px; font-weight: 600; text-decoration: none; transition: all 0.15s; }
+  .btn-preview { background: #ede9fe; color: #4c1d95; border: 1.5px solid #7c3aed; }
+  .btn-copy    { background: #f1f5f9; color: #334155; border: 1.5px solid #cbd5e1; cursor: pointer; }
+  .btn-copy:hover { background: #e2e8f0; }
+  .copied { background: #dcfce7 !important; color: #14532d !important; border-color: #16a34a !important; }
+  .how { background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 8px; padding: 14px 16px; margin-top: 28px; }
+  .how h2 { font-size: 13px; font-weight: 700; color: #14532d; margin-bottom: 10px; }
+  .how ol { padding-left: 18px; }
+  .how li { font-size: 12px; color: #166534; line-height: 1.8; }
+  code { background: #dcfce7; color: #14532d; border-radius: 3px; padding: 1px 5px; font-size: 11px; font-family: monospace; }
+</style>
+</head>
+<body>
+<h1>Edumate — Confluence Widgets</h1>
+<p class="subtitle">Self-contained HTML widgets for embedding into Confluence via the iframe macro.<br>Click Preview to see the widget, then Copy URL to embed it.</p>
+
+<div class="card">
+  <div class="icon">📋</div>
+  <div class="info">
+    <div class="title">01 — Current state: SVN release workflow</div>
+    <div class="desc">Full SVN journey — developer commit → Revisionism → releaseManagement.php menus → production. Includes hotfix and patch edge cases.</div>
+    <div class="meta"><strong>Type:</strong> Static · <strong>Embed on:</strong> Master Plan → Section 1</div>
+    <div class="links">
+      <a class="btn btn-preview" href="01-svn-current-workflow.html" target="_blank">Preview ↗</a>
+      <button class="btn btn-copy" onclick="copyUrl('01-svn-current-workflow.html', this)">Copy iframe URL</button>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="icon">🚀</div>
+  <div class="info">
+    <div class="title">02 — Future state: three independent pipelines</div>
+    <div class="desc">GitHub Actions — cargo (4+4 days), hotfix (hours, independent), and patch (travels with cargo). Shows the full pipeline for each track.</div>
+    <div class="meta"><strong>Type:</strong> Static · <strong>Embed on:</strong> Master Plan → Section 2</div>
+    <div class="links">
+      <a class="btn btn-preview" href="02-github-three-tracks.html" target="_blank">Preview ↗</a>
+      <button class="btn btn-copy" onclick="copyUrl('02-github-three-tracks.html', this)">Copy iframe URL</button>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="icon">👩‍💻</div>
+  <div class="info">
+    <div class="title">03 — Developer ticket journey (interactive)</div>
+    <div class="desc">Step-through guide from picking up a Jira ticket to the commit being cherry-pick ready. 9 steps with code examples and warnings.</div>
+    <div class="meta"><strong>Type:</strong> Interactive · <strong>Embed on:</strong> Developer Workflow page</div>
+    <div class="links">
+      <a class="btn btn-preview" href="03-developer-journey.html" target="_blank">Preview ↗</a>
+      <button class="btn btn-copy" onclick="copyUrl('03-developer-journey.html', this)">Copy iframe URL</button>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="icon">🚨</div>
+  <div class="info">
+    <div class="title">04 — Hotfix strategy selector (interactive)</div>
+    <div class="desc">Three strategies for when a HF arrives while cargo is in QA or PLAY. Strategy A/B/C with branch timelines, pros/cons, and RM action guide.</div>
+    <div class="meta"><strong>Type:</strong> Interactive · <strong>Embed on:</strong> Master Plan → new Section 2b</div>
+    <div class="links">
+      <a class="btn btn-preview" href="04-hf-strategy-selector.html" target="_blank">Preview ↗</a>
+      <button class="btn btn-copy" onclick="copyUrl('04-hf-strategy-selector.html', this)">Copy iframe URL</button>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="icon">🎛️</div>
+  <div class="info">
+    <div class="title">05 — Roles and responsibilities</div>
+    <div class="desc">Developer and Release Manager non-negotiables side-by-side, plus the interaction points table covering all shared scenarios.</div>
+    <div class="meta"><strong>Type:</strong> Static · <strong>Embed on:</strong> Roles & Responsibilities page</div>
+    <div class="links">
+      <a class="btn btn-preview" href="05-roles-responsibilities.html" target="_blank">Preview ↗</a>
+      <button class="btn btn-copy" onclick="copyUrl('05-roles-responsibilities.html', this)">Copy iframe URL</button>
+    </div>
+  </div>
+</div>
+
+<div class="how">
+  <h2>How to embed in Confluence</h2>
+  <ol>
+    <li>Click <strong>Copy iframe URL</strong> on the widget above</li>
+    <li>Open the Confluence page you want to embed on and click <strong>Edit</strong></li>
+    <li>Type <code>/iframe</code> in the editor and select the <strong>iframe</strong> macro</li>
+    <li>Paste the copied URL into the URL field</li>
+    <li>Set width to <code>100%</code> and height to <code>600</code> (adjust per widget — see below)</li>
+    <li>Click <strong>Insert</strong> then <strong>Publish</strong></li>
+  </ol>
+  <div style="margin-top:10px;font-size:11px;color:#166534">
+    <strong>Recommended heights:</strong>
+    01 → 520px · 02 → 680px · 03 → 580px · 04 → 720px · 05 → 560px
+  </div>
+</div>
+
+<script>
+function copyUrl(filename, btn) {
+  const base = window.location.origin + window.location.pathname.replace('index.html', '').replace(/\/$/, '');
+  const url = base + '/' + filename;
+  navigator.clipboard.writeText(url).then(() => {
+    btn.textContent = '✅ Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'Copy iframe URL';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+</script>
+</body>
+</html>

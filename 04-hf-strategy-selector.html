@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #fff; padding: 16px; max-width: 720px; }
+  h2 { font-size: 14px; font-weight: 700; color: #1e293b; margin-bottom: 4px; }
+  .subtitle { font-size: 11px; color: #64748b; margin-bottom: 16px; }
+  .selector { display: flex; gap: 8px; margin-bottom: 16px; }
+  .sel-btn { flex: 1; padding: 10px 6px; border-radius: 8px; cursor: pointer; text-align: center; border: 2px solid #e2e8f0; background: #f8fafc; transition: all 0.15s; }
+  .sel-btn .icon { font-size: 18px; margin-bottom: 4px; }
+  .sel-btn .label { font-size: 11px; font-weight: 700; }
+  .sel-btn .badge { font-size: 9px; margin-top: 2px; opacity: 0.75; }
+  .sel-btn.active-A { border-color: #16a34a; background: #dcfce7; color: #14532d; }
+  .sel-btn.active-B { border-color: #dc2626; background: #fee2e2; color: #991b1b; }
+  .sel-btn.active-C { border-color: #0d9488; background: #ccfbf1; color: #134e4a; }
+  .timeline { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+  .tl-title { font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .tl-grid { display: grid; grid-template-columns: 130px repeat(4, 1fr); gap: 3px; }
+  .tl-header { font-size: 9px; font-weight: 700; color: #94a3b8; text-align: center; padding: 3px; }
+  .tl-branch { font-size: 9px; font-weight: 700; color: #475569; display: flex; align-items: center; padding: 0 4px; background: #f1f5f9; border-radius: 4px; min-height: 30px; border: 1px solid #e2e8f0; }
+  .tl-cell { min-height: 30px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 600; text-align: center; padding: 2px; }
+  .c-purple { background: #ede9fe; color: #4c1d95; border: 1px solid #7c3aed; }
+  .c-red    { background: #fee2e2; color: #991b1b; border: 1px solid #dc2626; }
+  .c-green  { background: #dcfce7; color: #14532d; border: 1px solid #16a34a; }
+  .c-gray   { background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; }
+  .c-amber  { background: #fef9c3; color: #713f12; border: 1px solid #ca8a04; }
+  .c-teal   { background: #ccfbf1; color: #134e4a; border: 1px solid #0d9488; }
+  .c-none   { background: transparent; border: 1px dashed #e2e8f0; color: #cbd5e1; }
+  .details  { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .detail-box { border-radius: 8px; padding: 10px 12px; }
+  .detail-box.how   { background: #f0fdf4; border: 1px solid #86efac; }
+  .detail-box.pros  { background: #f0fdf4; border: 1px solid #86efac; }
+  .detail-box.cons  { background: #fef2f2; border: 1px solid #fca5a5; }
+  .detail-title { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .how .detail-title  { color: #166534; }
+  .pros .detail-title { color: #166534; }
+  .cons .detail-title { color: #991b1b; }
+  .detail-item { font-size: 10px; line-height: 1.6; margin-bottom: 2px; display: flex; gap: 5px; }
+  .how .detail-item  { color: #14532d; }
+  .pros .detail-item { color: #14532d; }
+  .cons .detail-item { color: #991b1b; }
+  .rm-box { background: #fef9c3; border: 1.5px solid #ca8a04; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+  .rm-title { font-size: 10px; font-weight: 700; color: #713f12; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .rm-body { font-size: 11px; color: #78350f; line-height: 1.6; }
+  .rec { background: #dcfce7; border: 2px solid #16a34a; border-radius: 10px; padding: 12px 14px; }
+  .rec-title { font-size: 12px; font-weight: 700; color: #14532d; margin-bottom: 6px; }
+  .rec-body { font-size: 11px; color: #166534; line-height: 1.7; }
+  code { background: #bbf7d0; color: #14532d; border-radius: 3px; padding: 1px 4px; font-size: 10px; }
+</style>
+</head>
+<body>
+<h2>Hotfix during cargo — which strategy?</h2>
+<p class="subtitle">Cargo is in QA or PLAY (4-day gates). HF needs production tomorrow. Three options.</p>
+
+<div class="selector">
+  <div class="sel-btn active-A" id="btn-A" onclick="select('A')">
+    <div class="icon">✅</div>
+    <div class="label">Strategy A</div>
+    <div class="badge">Recommended</div>
+  </div>
+  <div class="sel-btn" id="btn-B" onclick="select('B')">
+    <div class="icon">⚠️</div>
+    <div class="label">Strategy B</div>
+    <div class="badge">High risk</div>
+  </div>
+  <div class="sel-btn" id="btn-C" onclick="select('C')">
+    <div class="icon">⏸</div>
+    <div class="label">Strategy C</div>
+    <div class="badge">Clean but slower</div>
+  </div>
+</div>
+
+<div id="content"></div>
+
+<div class="rec">
+  <div class="rec-title">Edumate recommendation</div>
+  <div class="rec-body">
+    <strong>Default: Strategy A.</strong> The hotfix pipeline (<code>hotfix-release.yml</code>) runs completely independently. Cargo never touched.<br><br>
+    <strong>Fallback: Strategy C</strong> — only when HF and cargo share a conflicting file, forcing a pause anyway.<br><br>
+    <strong>Never: Strategy B</strong> as a default — compressing the 4-day cargo QA window defeats its purpose.
+  </div>
+</div>
+
+<script>
+const data = {
+  A: {
+    title: "Strategy A — HF gets its own independent release track",
+    timeline: {
+      branches: ["release/production", "hotfix/qa (temp)", "hotfix/play (temp)", "release/qa (cargo)"],
+      days: [
+        ["prev release","prev release","prev release","prev + HF ✅"],
+        ["","HF","HF",""],
+        ["","HF","HF",""],
+        ["cargo day 1","cargo day 2","cargo day 3","cargo day 4"],
+      ],
+      colors: [
+        ["c-gray","c-gray","c-gray","c-green"],
+        ["c-none","c-red","c-red","c-none"],
+        ["c-none","c-red","c-red","c-none"],
+        ["c-purple","c-purple","c-purple","c-purple"],
+      ]
+    },
+    how: ["HF branches from release/production (not main)", "HF uses hotfix-qa and hotfix-play with 4-hour SLA", "Cargo continues on its 4+4 schedule, completely unaffected", "After HF ships, auto back-merged into develop and active cargo branch"],
+    pros: ["HF ships in hours regardless of cargo state", "Cargo timeline never disrupted", "Clear audit trail — two separate GitHub releases", "No risk of cargo contaminating the HF"],
+    cons: ["Two active pipelines to monitor simultaneously", "HF back-merge may conflict with cargo — needs resolution", "Requires hotfix-qa and hotfix-play environments"],
+    rm: "Trigger hotfix-release.yml with the single HF ticket key. Monitor both the hotfix pipeline AND the cargo pipeline. After HF ships, check the back-merge PR into the active cargo branch — resolve any conflict before approving the next cargo gate."
+  },
+  B: {
+    title: "Strategy B — Accelerate the cargo through QA alongside the HF",
+    timeline: {
+      branches: ["release/production", "release/play", "release/qa", ""],
+      days: [
+        ["prev release","prev release","prev release","cargo + HF ⚠"],
+        ["","","cargo + HF","cargo + HF"],
+        ["cargo","cargo + HF ⚠","",""],
+        ["","","",""],
+      ],
+      colors: [
+        ["c-gray","c-gray","c-gray","c-amber"],
+        ["c-none","c-none","c-amber","c-amber"],
+        ["c-purple","c-red","c-none","c-none"],
+        ["c-none","c-none","c-none","c-none"],
+      ]
+    },
+    how: ["HF merges to main, pipeline adds HF to release/qa", "QA team re-verifies the HF specifically (not full cargo re-test)", "RM accelerates QA gate approval to match HF urgency", "Cargo and HF promote to PLAY and PRODUCTION together"],
+    pros: ["Only one release track to manage", "No extra branches or environments needed", "HF and cargo verified together — no divergence risk"],
+    cons: ["Cargo QA compressed from 4 days to 1 day — regression risk increases significantly", "If cargo has any issue in PLAY, HF is blocked too", "PO may not accept shortened QA window", "Puts cargo regression risk onto HF urgency"],
+    rm: "Merge HF to main as normal. Pipeline adds HF to release/qa. Ask QA for targeted HF sign-off only. Accelerate both QA and PLAY gate approvals. Risk: full cargo regression testing is skipped — any cargo bug now ships to production at HF speed."
+  },
+  C: {
+    title: "Strategy C — Pause cargo, ship HF independently, resume cargo after",
+    timeline: {
+      branches: ["release/production", "release/qa (cargo ⏸)", "hotfix track", ""],
+      days: [
+        ["prev release","prev release","HF ✅","cargo + HF ✅"],
+        ["⏸ paused","⏸ paused","⏸ paused","cargo + HF"],
+        ["","HF → prod","",""],
+        ["","","",""],
+      ],
+      colors: [
+        ["c-gray","c-gray","c-green","c-green"],
+        ["c-none","c-purple","c-purple","c-teal"],
+        ["c-none","c-red","c-none","c-none"],
+        ["c-none","c-none","c-none","c-none"],
+      ]
+    },
+    how: ["RM pauses cargo at its current gate — does not promote it", "HF branches from release/production, gets express QA (hours)", "HF ships independently: production → hotfix-qa → hotfix-play → PRODUCTION", "After HF ships, back-merge into paused cargo branch and resume"],
+    pros: ["Cargo QA period preserved — not compressed", "HF ships at full urgency independently", "Clean separation — each fix has its own verified state"],
+    cons: ["Cargo is delayed by 1-2 days while HF ships", "QA team must re-test HF in cargo context after resume", "Back-merge step after HF ships needs care"],
+    rm: "Hold the cargo at its current gate — do not approve promotion. Run hotfix-release.yml. After HF ships, the pipeline back-merges into the paused cargo branch. Ask QA for a targeted re-test of the HF in the cargo context. Then resume normal cargo promotion."
+  }
+};
+
+let current = 'A';
+
+function select(id) {
+  current = id;
+  ['A','B','C'].forEach(x => {
+    const btn = document.getElementById('btn-' + x);
+    btn.className = 'sel-btn' + (x === id ? ' active-' + id : '');
+  });
+  render();
+}
+
+function render() {
+  const d = data[current];
+  const t = d.timeline;
+  const days = ['Day 1','Day 2','Day 3','Day 4'];
+
+  // Build timeline grid
+  let tl = `<div class="timeline"><div class="tl-title">Branch state over 4 days</div><div class="tl-grid">`;
+  tl += `<div class="tl-header"></div>` + days.map(d => `<div class="tl-header">${d}</div>`).join('');
+  t.branches.forEach((b, bi) => {
+    if (!b) return;
+    tl += `<div class="tl-branch">${b}</div>`;
+    days.forEach((_, di) => {
+      const val = t.days[bi] ? t.days[bi][di] : '';
+      const cls = t.colors[bi] ? t.colors[bi][di] : 'c-none';
+      tl += `<div class="tl-cell ${cls}">${val}</div>`;
+    });
+  });
+  tl += `</div></div>`;
+
+  const how = `<div class="detail-box how"><div class="detail-title">How it works</div>` +
+    d.how.map((h,i) => `<div class="detail-item"><span style="font-weight:700;min-width:14px">${i+1}.</span><span>${h}</span></div>`).join('') + `</div>`;
+
+  const pros = `<div class="detail-box pros"><div class="detail-title">Pros</div>` +
+    d.pros.map(p => `<div class="detail-item"><span>✅</span><span>${p}</span></div>`).join('') + `</div>`;
+
+  const cons = `<div class="detail-box cons"><div class="detail-title">Cons</div>` +
+    d.cons.map(c => `<div class="detail-item"><span>⚠</span><span>${c}</span></div>`).join('') + `</div>`;
+
+  const rm = `<div class="rm-box"><div class="rm-title">RM action for this strategy</div><div class="rm-body">${d.rm}</div></div>`;
+
+  document.getElementById('content').innerHTML =
+    `<div style="font-size:13px;font-weight:700;color:#1e293b;margin-bottom:10px">${d.title}</div>` +
+    tl +
+    `<div class="details">${how}<div>${pros}${cons}</div></div>` +
+    rm;
+}
+
+render();
+</script>
+</body>
+</html>

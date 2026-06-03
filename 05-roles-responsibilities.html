@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #fff; padding: 16px; max-width: 720px; }
+  h2 { font-size: 14px; font-weight: 700; color: #1e293b; margin-bottom: 4px; }
+  .subtitle { font-size: 11px; color: #64748b; margin-bottom: 16px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .role-card { border-radius: 10px; overflow: hidden; }
+  .role-header { padding: 10px 14px; color: #fff; }
+  .role-header.dev { background: #7c3aed; }
+  .role-header.rm  { background: #0d9488; }
+  .role-title { font-size: 13px; font-weight: 700; }
+  .role-sub   { font-size: 10px; opacity: 0.85; margin-top: 2px; }
+  .role-body  { padding: 10px 12px; }
+  .role-body.dev { background: #faf5ff; border: 1.5px solid #7c3aed; border-top: none; border-radius: 0 0 10px 10px; }
+  .role-body.rm  { background: #f0fdfa; border: 1.5px solid #0d9488; border-top: none; border-radius: 0 0 10px 10px; }
+  .rule { display: flex; gap: 8px; margin-bottom: 8px; align-items: flex-start; }
+  .rule-num { width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+  .rule-num.dev { background: #7c3aed; color: #fff; }
+  .rule-num.rm  { background: #0d9488; color: #fff; }
+  .rule-text { font-size: 11px; color: #334155; line-height: 1.5; }
+  code { background: #e0e7ff; color: #3730a3; border-radius: 3px; padding: 1px 4px; font-size: 10px; }
+  code.teal { background: #ccfbf1; color: #134e4a; }
+  .interaction-title { font-size: 12px; font-weight: 700; color: #1e293b; margin-bottom: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 10px; }
+  th { background: #f1f5f9; color: #475569; font-weight: 700; padding: 6px 8px; text-align: left; border: 1px solid #e2e8f0; }
+  td { padding: 6px 8px; border: 1px solid #e2e8f0; color: #334155; vertical-align: top; line-height: 1.5; }
+  tr:nth-child(even) td { background: #fafafa; }
+  .tag { display: inline-block; border-radius: 4px; padding: 1px 6px; font-size: 9px; font-weight: 700; }
+  .tag-dev { background: #ede9fe; color: #4c1d95; }
+  .tag-rm  { background: #ccfbf1; color: #134e4a; }
+  .tag-both { background: #fef9c3; color: #713f12; }
+</style>
+</head>
+<body>
+<h2>Roles &amp; responsibilities</h2>
+<p class="subtitle">Who owns what in the GitHub release process</p>
+
+<div class="cols">
+  <div class="role-card">
+    <div class="role-header dev">
+      <div class="role-title">👩‍💻 Developer</div>
+      <div class="role-sub">Three non-negotiables</div>
+    </div>
+    <div class="role-body dev">
+      <div class="rule">
+        <div class="rule-num dev">1</div>
+        <div class="rule-text"><strong>Always branch from <code>develop</code></strong> for regular work, <code>main</code> for hotfixes, <code>release/play</code> for patches. Never from another ticket branch.</div>
+      </div>
+      <div class="rule">
+        <div class="rule-num dev">2</div>
+        <div class="rule-text"><strong><code>EDU-XXXX</code> must start every commit message and PR title.</strong> The pipeline greps for it. Without it, your work is invisible to the cargo workflow.</div>
+      </div>
+      <div class="rule">
+        <div class="rule-num dev">3</div>
+        <div class="rule-text"><strong>Move ticket to Done only after the PR merges to <code>develop</code>.</strong> Not when it feels done locally. The RM reads Done to build the cargo list.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="role-card">
+    <div class="role-header rm">
+      <div class="role-title">🎛️ Release Manager</div>
+      <div class="role-sub">Five non-negotiables</div>
+    </div>
+    <div class="role-body rm">
+      <div class="rule">
+        <div class="rule-num rm">1</div>
+        <div class="rule-text"><strong>Never push directly to <code class="teal">main</code> or <code class="teal">release/*</code>.</strong> All changes go through a pipeline or reviewed PR.</div>
+      </div>
+      <div class="rule">
+        <div class="rule-num rm">2</div>
+        <div class="rule-text"><strong>Do not trigger cargo until PO confirms all tickets are Done.</strong> A partially-Done list produces an incomplete release.</div>
+      </div>
+      <div class="rule">
+        <div class="rule-num rm">3</div>
+        <div class="rule-text"><strong>Hotfix and patch pipelines are independent.</strong> Never merge HF/patch into cargo branches manually — let the pipelines back-merge.</div>
+      </div>
+      <div class="rule">
+        <div class="rule-num rm">4</div>
+        <div class="rule-text"><strong>Monitor <code class="teal">release-blocker</code> label</strong> during release windows — conflict PRs must be resolved before the next gate.</div>
+      </div>
+      <div class="rule">
+        <div class="rule-num rm">5</div>
+        <div class="rule-text"><strong>PRODUCTION gate is irreversible.</strong> Verify playschool thoroughly before approving.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="interaction-title">Where the two roles meet</div>
+<table>
+  <thead>
+    <tr>
+      <th>Trigger</th>
+      <th>Developer</th>
+      <th>Release Manager</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Hotfix during cargo</td>
+      <td>Opens <code>hf/*</code> → <code>main</code> PR, labels urgent, tags RM</td>
+      <td>Reviews, approves, triggers <code>hotfix-release.yml</code>, monitors back-merge</td>
+    </tr>
+    <tr>
+      <td>Patch before production</td>
+      <td>Opens <code>patch/*</code> → <code>release/play</code> PR, tags RM</td>
+      <td>Reviews, approves, triggers <code>patch-release.yml</code>, confirms back-merges</td>
+    </tr>
+    <tr>
+      <td>Cherry-pick conflict in cargo pipeline</td>
+      <td>Resolves on auto-opened conflict branch, pushes</td>
+      <td>Assigns conflict PR to dev, reviews resolution, merges to unblock</td>
+    </tr>
+    <tr>
+      <td>Ticket not found by pipeline</td>
+      <td>Amends commit to add <code>EDU-XXXX</code>, force-pushes to <code>develop</code></td>
+      <td>Re-triggers cargo workflow after dev confirms fix</td>
+    </tr>
+    <tr>
+      <td>QA issue found on QA env</td>
+      <td>Raises a new Jira ticket, follows standard feature branch flow</td>
+      <td>Decides to hold QA gate or continue and patch later</td>
+    </tr>
+    <tr>
+      <td>Back-merge conflict after HF ships</td>
+      <td>Resolves conflict on auto-opened PR (<code>release-blocker</code> label)</td>
+      <td>Assigns to dev, must be resolved before next cargo gate approved</td>
+    </tr>
+  </tbody>
+</table>
+</body>
+</html>

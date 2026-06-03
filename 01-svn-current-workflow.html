@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #fff; padding: 16px; }
+  h2 { font-size: 14px; font-weight: 700; color: #1e293b; margin-bottom: 4px; }
+  .subtitle { font-size: 11px; color: #64748b; margin-bottom: 16px; }
+  .diagram { display: grid; grid-template-columns: 120px 1fr 1fr 1fr; gap: 0; }
+  .lane-header { font-size: 10px; font-weight: 700; color: #475569; text-align: center; padding: 6px 4px; background: #f8fafc; border: 1px solid #e2e8f0; }
+  .lane-label { font-size: 10px; font-weight: 700; color: #475569; display: flex; align-items: center; justify-content: center; text-align: center; padding: 4px 6px; background: #f8fafc; border: 1px solid #e2e8f0; border-top: none; min-height: 50px; }
+  .cell { padding: 4px; border: 1px solid #e2e8f0; border-top: none; display: flex; align-items: center; justify-content: center; }
+  .box { border-radius: 6px; padding: 5px 8px; text-align: center; font-size: 10px; font-weight: 600; width: 100%; }
+  .box-purple { background: #ede9fe; border: 1.5px solid #7c3aed; color: #4c1d95; }
+  .box-gray   { background: #f1f5f9; border: 1.5px solid #94a3b8; color: #334155; }
+  .box-teal   { background: #ccfbf1; border: 1.5px solid #0d9488; color: #134e4a; }
+  .box-red    { background: #fee2e2; border: 1.5px solid #dc2626; color: #991b1b; }
+  .box-amber  { background: #fef9c3; border: 1.5px solid #ca8a04; color: #713f12; }
+  .box-green  { background: #dcfce7; border: 1.5px solid #16a34a; color: #14532d; }
+  .box-none   { background: transparent; border: none; }
+  .arrow-row  { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; padding: 2px 0; font-size: 11px; color: #64748b; }
+  .edge-hf    { grid-column: 1 / -1; background: #fff5f5; border: 1.5px dashed #dc2626; border-radius: 6px; margin: 8px 0; padding: 4px; }
+  .edge-patch { grid-column: 1 / -1; background: #fffbeb; border: 1.5px dashed #d97706; border-radius: 6px; margin: 8px 0; padding: 4px; }
+  .edge-title { font-size: 10px; font-weight: 700; padding: 3px 6px; margin-bottom: 4px; }
+  .edge-title.red { color: #991b1b; }
+  .edge-title.amber { color: #92400e; }
+  .edge-grid  { display: grid; grid-template-columns: 120px 1fr 1fr 1fr; gap: 0; }
+  .risk-bar   { background: #fee2e2; border: 1px solid #fca5a5; border-radius: 6px; padding: 6px 10px; margin-top: 10px; font-size: 10px; color: #991b1b; font-weight: 600; }
+  .step-label { font-size: 9px; color: #94a3b8; text-align: center; margin-bottom: 2px; }
+</style>
+</head>
+<body>
+<h2>Current state — SVN release workflow</h2>
+<p class="subtitle">Developer SVN commit → Revisionism → releaseManagement.php menus → production</p>
+
+<div class="diagram">
+  <!-- Headers -->
+  <div class="lane-header">Role / Branch</div>
+  <div class="lane-header">Developer</div>
+  <div class="lane-header">Release Manager</div>
+  <div class="lane-header">SVN Branches</div>
+
+  <!-- Row 1: Dev commits -->
+  <div class="lane-label">Ticket work</div>
+  <div class="cell"><div class="box box-purple">svn commit<br><span style="font-weight:400">maintenance branch</span><br>EDU-XXXX in message</div></div>
+  <div class="cell"><div class="box box-gray">Revisionism<br><span style="font-weight:400">map revisions → tickets</span><br>manual browser tool</div></div>
+  <div class="cell"><div class="box box-none"></div></div>
+
+  <!-- Arrow -->
+  <div class="arrow-row">↓</div>
+
+  <!-- Row 2: Cherry-pick -->
+  <div class="lane-label">Cherry-pick</div>
+  <div class="cell"><div class="box box-none"></div></div>
+  <div class="cell"><div class="box box-gray">Menu 1<br><span style="font-weight:400">cherry-pick revisions → master</span><br>runs on RM's laptop</div></div>
+  <div class="cell"><div class="box box-purple">master (X.Y.Z)<br><span style="font-weight:400">cargo commits land here</span></div></div>
+
+  <!-- Arrow -->
+  <div class="arrow-row">↓ Menu 2 optional: ExtJS build</div>
+
+  <!-- Row 3: QA -->
+  <div class="lane-label">QA — 4 days</div>
+  <div class="cell"><div class="box box-teal">verify on QA<br><span style="font-weight:400">test own tickets</span></div></div>
+  <div class="cell"><div class="box box-gray">Menu 3<br><span style="font-weight:400">master → QA branch</span></div></div>
+  <div class="cell"><div class="box box-teal">X.Y.Z_QA<br><span style="font-weight:400">QA environment</span></div></div>
+</div>
+
+<!-- HF edge case -->
+<div class="edge-hf">
+  <div class="edge-title red">⚠ Hotfix edge case — urgent fix while cargo is in QA</div>
+  <div class="edge-grid">
+    <div class="lane-label" style="min-height:44px">Hotfix</div>
+    <div class="cell"><div class="box box-red">svn commit HF<br><span style="font-weight:400">to maintenance</span></div></div>
+    <div class="cell"><div class="box box-red">Menu 1 again<br><span style="font-weight:400">HF → master AND QA separately</span><br>⚠ divergence if one missed</div></div>
+    <div class="cell"><div class="box box-red">double manual apply<br><span style="font-weight:400">master + QA</span></div></div>
+  </div>
+</div>
+
+<div class="diagram">
+  <!-- Arrow -->
+  <div class="arrow-row">↓ days pass</div>
+
+  <!-- Row 4: PLAY -->
+  <div class="lane-label">PLAY — 4 days</div>
+  <div class="cell"><div class="box box-none"></div></div>
+  <div class="cell"><div class="box box-gray">Menu 4<br><span style="font-weight:400">QA → PLAY</span></div></div>
+  <div class="cell"><div class="box box-teal">X.Y.Z_PLAY<br><span style="font-weight:400">playschool overnight</span></div></div>
+</div>
+
+<!-- Patch edge case -->
+<div class="edge-patch">
+  <div class="edge-title amber">⚠ Patch edge case — fix after PLAY, before PRODUCTION</div>
+  <div class="edge-grid">
+    <div class="lane-label" style="min-height:44px">Patch</div>
+    <div class="cell"><div class="box box-amber">svn commit patch<br><span style="font-weight:400">to maintenance</span></div></div>
+    <div class="cell"><div class="box box-amber">triple manual apply<br><span style="font-weight:400">master + QA + PLAY</span></div></div>
+    <div class="cell"><div class="box box-amber">documented in .rtf<br><span style="font-weight:400">LATE ADDITION manually noted</span></div></div>
+  </div>
+</div>
+
+<div class="diagram">
+  <!-- Arrow -->
+  <div class="arrow-row">↓</div>
+
+  <!-- Row 5: Production -->
+  <div class="lane-label">PRODUCTION</div>
+  <div class="cell"><div class="box box-none"></div></div>
+  <div class="cell"><div class="box box-gray">Menu 5<br><span style="font-weight:400">PLAY → RELEASE</span></div></div>
+  <div class="cell"><div class="box box-green">RELEASE branch<br><span style="font-weight:400">clients updated overnight</span></div></div>
+</div>
+
+<div class="risk-bar">Key SVN risks: Laptop-dependent · manual double/triple apply · no conflict visibility · branch divergence possible · late additions undocumented</div>
+</body>
+</html>

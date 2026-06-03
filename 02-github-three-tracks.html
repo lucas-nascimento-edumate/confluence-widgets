@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #fff; padding: 16px; }
+  h2 { font-size: 14px; font-weight: 700; color: #1e293b; margin-bottom: 4px; }
+  .subtitle { font-size: 11px; color: #64748b; margin-bottom: 16px; }
+  .tracks { display: flex; flex-direction: column; gap: 12px; }
+  .track { border-radius: 10px; overflow: hidden; }
+  .track-header { padding: 8px 14px; font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .track-body { padding: 12px 14px; }
+  .track-cargo  .track-header { background: #7c3aed; color: #fff; }
+  .track-cargo  .track-body   { background: #faf5ff; border: 1.5px solid #7c3aed; border-top: none; border-radius: 0 0 10px 10px; }
+  .track-hf     .track-header { background: #dc2626; color: #fff; }
+  .track-hf     .track-body   { background: #fff5f5; border: 1.5px solid #dc2626; border-top: none; border-radius: 0 0 10px 10px; }
+  .track-patch  .track-header { background: #ca8a04; color: #fff; }
+  .track-patch  .track-body   { background: #fffbeb; border: 1.5px solid #ca8a04; border-top: none; border-radius: 0 0 10px 10px; }
+  .pipeline { display: flex; align-items: center; gap: 0; flex-wrap: wrap; }
+  .step { border-radius: 6px; padding: 5px 10px; font-size: 10px; font-weight: 600; text-align: center; white-space: nowrap; }
+  .arrow { font-size: 14px; padding: 0 4px; color: #94a3b8; flex-shrink: 0; }
+  .gate { border-radius: 20px; padding: 4px 10px; font-size: 10px; font-weight: 700; text-align: center; white-space: nowrap; }
+  /* cargo colours */
+  .s-dev    { background: #ede9fe; border: 1.5px solid #7c3aed; color: #4c1d95; }
+  .s-pipe   { background: #ddd6fe; border: 1.5px solid #7c3aed; color: #4c1d95; }
+  .s-prod   { background: #dcfce7; border: 1.5px solid #16a34a; color: #14532d; }
+  .g-cargo  { background: #fef9c3; border: 1.5px solid #ca8a04; color: #713f12; }
+  /* hotfix colours */
+  .s-hf-dev { background: #fee2e2; border: 1.5px solid #dc2626; color: #991b1b; }
+  .s-hf-qa  { background: #fecaca; border: 1.5px solid #dc2626; color: #991b1b; }
+  .g-hf     { background: #fef9c3; border: 1.5px solid #ca8a04; color: #713f12; }
+  /* patch colours */
+  .s-pa-dev { background: #fef9c3; border: 1.5px solid #ca8a04; color: #713f12; }
+  .s-pa-mid { background: #fde68a; border: 1.5px solid #ca8a04; color: #713f12; }
+  .g-pa     { background: #fef9c3; border: 1.5px solid #ca8a04; color: #713f12; }
+  .s-bm     { background: #ccfbf1; border: 1.5px solid #0d9488; color: #134e4a; }
+  .meta     { display: flex; gap: 16px; margin-top: 8px; flex-wrap: wrap; }
+  .meta-item{ font-size: 10px; color: #64748b; }
+  .meta-item strong { color: #334155; }
+  .note { font-size: 10px; margin-top: 8px; padding: 6px 10px; border-radius: 6px; }
+  .note-purple { background: #ede9fe; color: #4c1d95; }
+  .note-red    { background: #fee2e2; color: #991b1b; }
+  .note-amber  { background: #fef9c3; color: #713f12; }
+</style>
+</head>
+<body>
+<h2>Future state — three independent release tracks</h2>
+<p class="subtitle">Cargo, hotfix, and patch each have their own pipeline. They never block each other.</p>
+
+<div class="tracks">
+
+  <!-- CARGO -->
+  <div class="track track-cargo">
+    <div class="track-header">🚂 Cargo — monthly release · 4 days QA + 4 days PLAY</div>
+    <div class="track-body">
+      <div class="pipeline">
+        <div class="step s-dev">feature/EDU-XXXX<br>PR → develop</div>
+        <div class="arrow">→</div>
+        <div class="step s-pipe">RM triggers workflow<br>inputs Jira keys</div>
+        <div class="arrow">→</div>
+        <div class="step s-pipe">resolve + cherry-pick<br>→ main · build</div>
+        <div class="arrow">→</div>
+        <div class="gate g-cargo">approve QA<br>4-day SLA</div>
+        <div class="arrow">→</div>
+        <div class="step s-pipe">release/qa</div>
+        <div class="arrow">→</div>
+        <div class="gate g-cargo">approve PLAY<br>4-day SLA</div>
+        <div class="arrow">→</div>
+        <div class="step s-pipe">release/play</div>
+        <div class="arrow">→</div>
+        <div class="gate g-cargo">approve PROD</div>
+        <div class="arrow">→</div>
+        <div class="step s-prod">release/production<br>✅ clients overnight</div>
+      </div>
+      <div class="meta">
+        <div class="meta-item"><strong>Trigger:</strong> workflow_dispatch — RM inputs comma-separated Jira keys</div>
+        <div class="meta-item"><strong>Environments:</strong> qa (4-day SLA) · play (4-day SLA) · production</div>
+        <div class="meta-item"><strong>Replaces:</strong> releaseManagement.php menus 0–5 + Revisionism</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOTFIX -->
+  <div class="track track-hf">
+    <div class="track-header">🚨 Hotfix — urgent fix · completely independent · hours not days</div>
+    <div class="track-body">
+      <div class="pipeline">
+        <div class="step s-hf-dev">hf/EDU-XXXX<br>from main · PR → main</div>
+        <div class="arrow">→</div>
+        <div class="step s-hf-dev">RM reviews + approves<br>merges to main</div>
+        <div class="arrow">→</div>
+        <div class="step s-hf-qa">validate + build<br>on main</div>
+        <div class="arrow">→</div>
+        <div class="gate g-hf">approve hotfix-QA<br>4-HOUR SLA</div>
+        <div class="arrow">→</div>
+        <div class="step s-hf-qa">hotfix/qa</div>
+        <div class="arrow">→</div>
+        <div class="gate g-hf">approve hotfix-PLAY<br>4-HOUR SLA</div>
+        <div class="arrow">→</div>
+        <div class="step s-hf-qa">hotfix/play</div>
+        <div class="arrow">→</div>
+        <div class="gate g-hf">approve PROD</div>
+        <div class="arrow">→</div>
+        <div class="step s-prod">release/production<br>✅ HF ships</div>
+        <div class="arrow">→</div>
+        <div class="step s-bm">auto back-merge<br>→ develop<br>→ active cargo branch</div>
+      </div>
+      <div class="meta">
+        <div class="meta-item"><strong>Trigger:</strong> workflow_dispatch — RM inputs single Jira key</div>
+        <div class="meta-item"><strong>Environments:</strong> hotfix-qa (4h) · hotfix-play (4h, skippable) · production</div>
+        <div class="meta-item"><strong>Cargo impact:</strong> None — cargo continues on its own schedule</div>
+      </div>
+      <div class="note note-red">The cargo is never touched. After HF ships, the pipeline detects the active cargo branch (release/qa or release/play) and auto back-merges the fix in. Conflict → release-blocker PR opened automatically.</div>
+    </div>
+  </div>
+
+  <!-- PATCH -->
+  <div class="track track-patch">
+    <div class="track-header">🩹 Patch — late fix that travels WITH the cargo to production</div>
+    <div class="track-body">
+      <div class="pipeline">
+        <div class="step s-pa-dev">patch/EDU-XXXX<br>from release/play · PR → release/play</div>
+        <div class="arrow">→</div>
+        <div class="step s-pa-dev">RM reviews + approves<br>merges to release/play</div>
+        <div class="arrow">→</div>
+        <div class="step s-pa-mid">validate patch<br>on release/play</div>
+        <div class="arrow">→</div>
+        <div class="gate g-pa">approve patch-QA<br>4-HOUR SLA (skippable)</div>
+        <div class="arrow">→</div>
+        <div class="step s-pa-mid">patch/qa<br>smoke test</div>
+        <div class="arrow">→</div>
+        <div class="gate g-pa">approve PLAY<br>confirm ready</div>
+        <div class="arrow">→</div>
+        <div class="step s-pa-mid">re-deploy release/play<br>patch confirmed</div>
+        <div class="arrow">→</div>
+        <div class="step s-bm">auto back-merge<br>→ main → develop<br>Jira: LATE ADDITION</div>
+        <div class="arrow">→</div>
+        <div class="step s-prod">ships with cargo<br>PRODUCTION gate</div>
+      </div>
+      <div class="meta">
+        <div class="meta-item"><strong>Trigger:</strong> workflow_dispatch — RM inputs single Jira key</div>
+        <div class="meta-item"><strong>Environments:</strong> patch-qa (4h, skippable) · play (confirmation)</div>
+        <div class="meta-item"><strong>No separate PROD step</strong> — cargo pipeline's PRODUCTION gate ships both</div>
+      </div>
+      <div class="note note-amber">A patch is designed to travel with the cargo. Use the hotfix pipeline instead if the fix needs to reach production before the cargo does.</div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
